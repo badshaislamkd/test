@@ -1,0 +1,661 @@
+/* tokens.css — Enterprise Design Tokens + 8 Themes (OKLCH-first with HSL fallback)
+   Contract:
+   - Do not place component rules here (only tokens + @supports).
+   - All values are production-ready and derived via CSS custom properties.
+*/
+
+:root {
+  /* ================================
+     Core Identity (non-semantic)
+  ================================= */
+  --app-font-sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --app-font-weight-regular: 450;
+  --app-font-weight-medium: 560;
+  --app-font-weight-semibold: 640;
+  --app-font-weight-bold: 720;
+
+  --app-line-height-tight: 1.18;
+  --app-line-height-body: 1.45;
+  --app-line-height-relaxed: 1.62;
+
+  --app-letter-tight: -0.012em;
+  --app-letter-normal: -0.004em;
+  --app-letter-wide: 0.01em;
+
+  /* ================================
+     Sizing / Spacing / Radii
+  ================================= */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
+  --space-10: 4rem;
+
+  --radius-1: 8px;
+  --radius-2: 12px;
+  --radius-3: 16px;
+  --radius-4: 22px;
+  --radius-pill: 999px;
+
+  --border-1: 1px;
+  --border-2: 2px;
+
+  --blur-0: 0px;
+  --blur-1: 8px;
+  --blur-2: 14px;
+  --blur-3: 22px;
+
+  /* ================================
+     Z-Layers
+  ================================= */
+  --z-base: 0;
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-popover: 60;
+  --z-toast: 80;
+  --z-overlay: 90;
+  --z-modal: 100;
+
+  /* ================================
+     Motion Tokens (consumed by MotionEngine + CSS)
+  ================================= */
+  --motion-intensity: 1; /* 0..1 set by bootstrap/runtime */
+  --motion-scale: calc(0.85 + (var(--motion-intensity) * 0.15));
+  --motion-glow: calc(0.25 + (var(--motion-intensity) * 0.75));
+  --motion-parallax: calc(0.2 + (var(--motion-intensity) * 0.8));
+
+  --dur-1: 80ms;
+  --dur-2: 130ms;
+  --dur-3: 190ms;
+  --dur-4: 260ms;
+  --dur-5: 360ms;
+  --dur-6: 520ms;
+  --dur-7: 760ms;
+
+  --ease-linear: linear;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
+  --ease-sheen: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --ease-bounce-soft: cubic-bezier(0.18, 1.25, 0.38, 1);
+  --ease-snap: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  /* Spring (used by JS motion engine; unitless, documented by convention) */
+  --spring-stiffness-1: 320;
+  --spring-damping-1: 28;
+  --spring-mass-1: 1;
+
+  --spring-stiffness-2: 520;
+  --spring-damping-2: 36;
+  --spring-mass-2: 1;
+
+  --spring-stiffness-3: 760;
+  --spring-damping-3: 44;
+  --spring-mass-3: 1;
+
+  /* ================================
+     Theme Hooks (HSL fallback baselines)
+     These are overridden by [data-theme="..."]
+  ================================= */
+  --accent-hsl: 222 92% 58%;
+  --accent-2-hsl: 198 92% 52%;
+  --accent-3-hsl: 268 92% 64%;
+  --tint-hsl: 220 18% 16%;
+
+  /* OKLCH components (overridden per theme) */
+  --accent-oklch: 0.72 0.17 252;
+  --accent-2-oklch: 0.78 0.17 210;
+  --accent-3-oklch: 0.74 0.18 300;
+  --tint-oklch: 0.22 0.02 255;
+
+  /* ================================
+     Mode Neutrals (HSL fallback + OKLCH comps)
+     Overridden by [data-mode="light"] and some themes.
+  ================================= */
+  /* Dark defaults */
+  --n0-hsl: 222 28% 6%;
+  --n1-hsl: 222 26% 9%;
+  --n2-hsl: 222 22% 12%;
+  --n3-hsl: 222 18% 16%;
+  --n4-hsl: 222 14% 22%;
+  --n5-hsl: 222 10% 30%;
+
+  --text-hsl: 220 22% 94%;
+  --text-muted-hsl: 220 12% 74%;
+  --text-dim-hsl: 220 10% 62%;
+
+  --n0-oklch: 0.14 0.02 255;
+  --n1-oklch: 0.17 0.02 255;
+  --n2-oklch: 0.20 0.02 255;
+  --n3-oklch: 0.24 0.02 255;
+  --n4-oklch: 0.30 0.02 255;
+  --n5-oklch: 0.40 0.02 255;
+
+  --text-oklch: 0.94 0.02 255;
+  --text-muted-oklch: 0.78 0.02 255;
+  --text-dim-oklch: 0.70 0.02 255;
+
+  /* ================================
+     Status Palette (fallback + OKLCH)
+  ================================= */
+  --success-hsl: 152 72% 44%;
+  --warning-hsl: 38 92% 56%;
+  --danger-hsl: 2 84% 56%;
+  --info-hsl: 198 92% 52%;
+
+  --success-oklch: 0.72 0.17 155;
+  --warning-oklch: 0.82 0.16 70;
+  --danger-oklch: 0.66 0.22 28;
+  --info-oklch: 0.78 0.17 210;
+
+  /* ================================
+     Semantic Tokens (resolved via @supports)
+     Defaults to HSL, upgraded to OKLCH when available.
+  ================================= */
+  /* Accent */
+  --color-accent: hsl(var(--accent-hsl));
+  --color-accent-2: hsl(var(--accent-2-hsl));
+  --color-accent-3: hsl(var(--accent-3-hsl));
+
+  /* Neutrals */
+  --color-bg: hsl(var(--n0-hsl));
+  --color-surface-1: hsl(var(--n1-hsl));
+  --color-surface-2: hsl(var(--n2-hsl));
+  --color-surface-3: hsl(var(--n3-hsl));
+  --color-border: hsl(var(--n4-hsl));
+  --color-border-strong: hsl(var(--n5-hsl));
+
+  --color-text: hsl(var(--text-hsl));
+  --color-text-muted: hsl(var(--text-muted-hsl));
+  --color-text-dim: hsl(var(--text-dim-hsl));
+
+  /* Status */
+  --color-success: hsl(var(--success-hsl));
+  --color-warning: hsl(var(--warning-hsl));
+  --color-danger: hsl(var(--danger-hsl));
+  --color-info: hsl(var(--info-hsl));
+
+  /* Interactive / focus */
+  --color-link: var(--color-accent);
+  --color-focus: hsl(var(--accent-hsl) / 0.8);
+  --color-focus-strong: hsl(var(--accent-hsl) / 0.98);
+
+  /* On-accent text (mode dependent via [data-mode]) */
+  --color-on-accent: hsl(222 28% 8%); /* dark ink */
+
+  /* Overlays */
+  --color-overlay: hsl(222 30% 4% / 0.6);
+  --color-scrim: hsl(222 30% 4% / 0.35);
+
+  /* Selection */
+  --color-selection-bg: hsl(var(--accent-hsl) / 0.32);
+  --color-selection-text: hsl(var(--text-hsl));
+
+  /* Glass morphism */
+  --glass-bg: hsl(var(--n2-hsl) / 0.62);
+  --glass-bg-strong: hsl(var(--n2-hsl) / 0.78);
+  --glass-border: hsl(var(--n5-hsl) / 0.28);
+  --glass-blur: var(--blur-2);
+
+  /* Cinematic gradients (theme overrides these components) */
+  --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, hsl(var(--accent-hsl) / 0.18), transparent 55%);
+  --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, hsl(var(--accent-2-hsl) / 0.12), transparent 60%);
+  --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, hsl(var(--accent-3-hsl) / 0.10), transparent 62%);
+  --cinema-sheen: linear-gradient(105deg, transparent 0%, hsl(var(--accent-hsl) / 0.08) 40%, transparent 72%);
+
+  /* Elevation + shadows (fallback) */
+  --shadow-ambient: rgb(0 0 0 / 0.24);
+  --shadow-penumbra: rgb(0 0 0 / 0.32);
+  --shadow-umbra: rgb(0 0 0 / 0.45);
+  --highlight-ink: rgb(255 255 255 / 0.04);
+
+  --shadow-sm: 0 10px 26px -18px var(--shadow-penumbra), 0 0 0 1px rgb(255 255 255 / 0.02) inset;
+  --shadow-md: 0 18px 46px -26px var(--shadow-penumbra), 0 8px 18px -16px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.03) inset;
+  --shadow-lg: 0 34px 88px -46px var(--shadow-umbra), 0 14px 30px -22px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.04) inset;
+
+  --shadow-floating: 0 26px 70px -40px var(--shadow-umbra), 0 10px 22px -18px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.04) inset;
+
+  --focus-ring: 0 0 0 1px hsl(var(--accent-hsl) / 0.35), 0 0 0 4px hsl(var(--accent-hsl) / calc(0.22 * var(--motion-glow))),
+    0 14px 40px -26px hsl(var(--accent-hsl) / calc(0.45 * var(--motion-glow)));
+
+  /* Component-ish but tokenized (used across system) */
+  --control-height: 40px;
+  --control-height-lg: 44px;
+
+  --container-gutter: 20px;
+  --sidebar-width: 320px;
+  --detail-width: 420px;
+
+  --scrollbar-thumb: hsl(var(--n5-hsl) / 0.35);
+  --scrollbar-track: hsl(var(--n1-hsl) / 0.35);
+
+  /* Data-visual tokens (Canvas charts) */
+  --viz-grid: hsl(var(--n5-hsl) / 0.28);
+  --viz-axis: hsl(var(--text-muted-hsl) / 0.75);
+  --viz-fill: hsl(var(--accent-hsl) / 0.16);
+  --viz-stroke: hsl(var(--accent-hsl) / 0.72);
+
+  /* Treat as “ink” colors for subtle UI lines */
+  --ink-1: hsl(var(--text-hsl) / 0.92);
+  --ink-2: hsl(var(--text-hsl) / 0.74);
+  --ink-3: hsl(var(--text-hsl) / 0.56);
+  --ink-4: hsl(var(--text-hsl) / 0.42);
+}
+
+/* ================================
+   OKLCH Upgrade Layer
+================================= */
+@supports (color: oklch(0.7 0.1 250)) {
+  :root {
+    /* Accent */
+    --color-accent: oklch(var(--accent-oklch));
+    --color-accent-2: oklch(var(--accent-2-oklch));
+    --color-accent-3: oklch(var(--accent-3-oklch));
+
+    /* Neutrals */
+    --color-bg: oklch(var(--n0-oklch));
+    --color-surface-1: oklch(var(--n1-oklch));
+    --color-surface-2: oklch(var(--n2-oklch));
+    --color-surface-3: oklch(var(--n3-oklch));
+    --color-border: oklch(var(--n4-oklch));
+    --color-border-strong: oklch(var(--n5-oklch));
+
+    --color-text: oklch(var(--text-oklch));
+    --color-text-muted: oklch(var(--text-muted-oklch));
+    --color-text-dim: oklch(var(--text-dim-oklch));
+
+    /* Status */
+    --color-success: oklch(var(--success-oklch));
+    --color-warning: oklch(var(--warning-oklch));
+    --color-danger: oklch(var(--danger-oklch));
+    --color-info: oklch(var(--info-oklch));
+
+    /* Focus uses OKLCH but still declared as tokens */
+    --color-focus: color-mix(in oklch, var(--color-accent) 78%, white);
+    --color-focus-strong: color-mix(in oklch, var(--color-accent) 88%, white);
+
+    /* Selection */
+    --color-selection-bg: color-mix(in oklch, var(--color-accent) 26%, transparent);
+    --color-selection-text: var(--color-text);
+
+    /* Glass */
+    --glass-bg: color-mix(in oklch, var(--color-surface-2) 66%, transparent);
+    --glass-bg-strong: color-mix(in oklch, var(--color-surface-2) 78%, transparent);
+    --glass-border: color-mix(in oklch, var(--color-border-strong) 36%, transparent);
+
+    /* Cinematic overlays: OKLCH-driven */
+    --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, color-mix(in oklch, var(--color-accent) 16%, transparent), transparent 55%);
+    --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, color-mix(in oklch, var(--color-accent-2) 12%, transparent), transparent 60%);
+    --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, color-mix(in oklch, var(--color-accent-3) 10%, transparent), transparent 62%);
+    --cinema-sheen: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in oklch, var(--color-accent) 8%, transparent) 40%,
+      transparent 72%
+    );
+
+    /* Shadows recalculated via color-mix and mode/theme-driven base (dynamic) */
+    --shadow-ambient: color-mix(in oklch, black 18%, transparent);
+    --shadow-penumbra: color-mix(in oklch, black 26%, transparent);
+    --shadow-umbra: color-mix(in oklch, black 38%, transparent);
+    --highlight-ink: color-mix(in oklch, white 5%, transparent);
+
+    --shadow-sm: 0 10px 26px -18px var(--shadow-penumbra), 0 0 0 1px color-mix(in oklch, white 3%, transparent) inset;
+    --shadow-md: 0 18px 46px -26px var(--shadow-penumbra), 0 8px 18px -16px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 4%, transparent) inset;
+    --shadow-lg: 0 34px 88px -46px var(--shadow-umbra), 0 14px 30px -22px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 5%, transparent) inset;
+
+    --shadow-floating: 0 26px 70px -40px var(--shadow-umbra), 0 10px 22px -18px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 5%, transparent) inset;
+
+    --focus-ring: 0 0 0 1px color-mix(in oklch, var(--color-accent) 26%, transparent),
+      0 0 0 4px color-mix(in oklch, var(--color-accent) calc(18% * var(--motion-glow)), transparent),
+      0 14px 40px -26px color-mix(in oklch, var(--color-accent) calc(34% * var(--motion-glow)), transparent);
+
+    /* Viz */
+    --viz-grid: color-mix(in oklch, var(--color-border-strong) 32%, transparent);
+    --viz-axis: color-mix(in oklch, var(--color-text-muted) 78%, transparent);
+    --viz-fill: color-mix(in oklch, var(--color-accent) 14%, transparent);
+    --viz-stroke: color-mix(in oklch, var(--color-accent) 70%, transparent);
+
+    --ink-1: color-mix(in oklch, var(--color-text) 92%, transparent);
+    --ink-2: color-mix(in oklch, var(--color-text) 74%, transparent);
+    --ink-3: color-mix(in oklch, var(--color-text) 56%, transparent);
+    --ink-4: color-mix(in oklch, var(--color-text) 42%, transparent);
+  }
+}
+
+/* ================================
+   Mode: Light
+================================= */
+:root[data-mode="light"] {
+  --n0-hsl: 220 22% 98%;
+  --n1-hsl: 220 20% 96%;
+  --n2-hsl: 220 18% 93%;
+  --n3-hsl: 220 16% 90%;
+  --n4-hsl: 220 14% 78%;
+  --n5-hsl: 220 12% 64%;
+
+  --text-hsl: 222 22% 16%;
+  --text-muted-hsl: 222 14% 34%;
+  --text-dim-hsl: 222 12% 42%;
+
+  --n0-oklch: 0.985 0.01 255;
+  --n1-oklch: 0.970 0.01 255;
+  --n2-oklch: 0.950 0.01 255;
+  --n3-oklch: 0.930 0.01 255;
+  --n4-oklch: 0.830 0.01 255;
+  --n5-oklch: 0.730 0.01 255;
+
+  --text-oklch: 0.20 0.02 255;
+  --text-muted-oklch: 0.42 0.02 255;
+  --text-dim-oklch: 0.50 0.02 255;
+
+  --color-on-accent: hsl(0 0% 100%);
+
+  --color-overlay: hsl(220 22% 2% / 0.46);
+  --color-scrim: hsl(220 22% 2% / 0.26);
+
+  --glass-bg: hsl(var(--n1-hsl) / 0.64);
+  --glass-bg-strong: hsl(var(--n1-hsl) / 0.78);
+  --glass-border: hsl(var(--n5-hsl) / 0.28);
+
+  --scrollbar-thumb: hsl(var(--n5-hsl) / 0.30);
+  --scrollbar-track: hsl(var(--n1-hsl) / 0.40);
+
+  /* Light mode uses a slightly softer shadow baseline (fallback) */
+  --shadow-ambient: rgb(0 0 0 / 0.14);
+  --shadow-penumbra: rgb(0 0 0 / 0.18);
+  --shadow-umbra: rgb(0 0 0 / 0.24);
+  --highlight-ink: rgb(255 255 255 / 0.55);
+
+  --shadow-sm: 0 10px 26px -18px var(--shadow-penumbra), 0 0 0 1px rgb(255 255 255 / 0.65) inset;
+  --shadow-md: 0 18px 46px -26px var(--shadow-penumbra), 0 8px 18px -16px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.70) inset;
+  --shadow-lg: 0 34px 88px -46px var(--shadow-umbra), 0 14px 30px -22px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.72) inset;
+
+  --shadow-floating: 0 26px 70px -40px var(--shadow-umbra), 0 10px 22px -18px var(--shadow-ambient),
+    0 0 0 1px rgb(255 255 255 / 0.72) inset;
+}
+
+@supports (color: oklch(0.7 0.1 250)) {
+  :root[data-mode="light"] {
+    --glass-bg: color-mix(in oklch, var(--color-surface-1) 68%, transparent);
+    --glass-bg-strong: color-mix(in oklch, var(--color-surface-1) 80%, transparent);
+    --glass-border: color-mix(in oklch, var(--color-border-strong) 26%, transparent);
+
+    /* Light mode shadow recalculation in OKLCH */
+    --shadow-ambient: color-mix(in oklch, black 10%, transparent);
+    --shadow-penumbra: color-mix(in oklch, black 14%, transparent);
+    --shadow-umbra: color-mix(in oklch, black 20%, transparent);
+    --highlight-ink: color-mix(in oklch, white 62%, transparent);
+
+    --shadow-sm: 0 10px 26px -18px var(--shadow-penumbra), 0 0 0 1px color-mix(in oklch, white 72%, transparent) inset;
+    --shadow-md: 0 18px 46px -26px var(--shadow-penumbra), 0 8px 18px -16px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 76%, transparent) inset;
+    --shadow-lg: 0 34px 88px -46px var(--shadow-umbra), 0 14px 30px -22px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 78%, transparent) inset;
+
+    --shadow-floating: 0 26px 70px -40px var(--shadow-umbra), 0 10px 22px -18px var(--shadow-ambient),
+      0 0 0 1px color-mix(in oklch, white 78%, transparent) inset;
+  }
+}
+
+/* ================================
+   Contrast: High (AAA-friendly)
+================================= */
+:root[data-contrast="high"] {
+  --border-1: 2px;
+  --color-border: hsl(var(--text-hsl) / 0.45);
+  --color-border-strong: hsl(var(--text-hsl) / 0.62);
+
+  --color-text-muted: hsl(var(--text-hsl) / 0.86);
+  --color-text-dim: hsl(var(--text-hsl) / 0.78);
+
+  --glass-bg: hsl(var(--n2-hsl) / 0.90);
+  --glass-bg-strong: hsl(var(--n2-hsl) / 0.96);
+  --glass-border: hsl(var(--text-hsl) / 0.28);
+
+  --focus-ring: 0 0 0 2px hsl(var(--accent-hsl) / 0.55), 0 0 0 6px hsl(var(--accent-hsl) / 0.24),
+    0 18px 50px -32px hsl(var(--accent-hsl) / 0.42);
+}
+
+@supports (color: oklch(0.7 0.1 250)) {
+  :root[data-contrast="high"] {
+    --color-border: color-mix(in oklch, var(--color-text) 36%, transparent);
+    --color-border-strong: color-mix(in oklch, var(--color-text) 52%, transparent);
+
+    --glass-bg: color-mix(in oklch, var(--color-surface-2) 92%, transparent);
+    --glass-bg-strong: color-mix(in oklch, var(--color-surface-2) 96%, transparent);
+    --glass-border: color-mix(in oklch, var(--color-text) 22%, transparent);
+
+    --focus-ring: 0 0 0 2px color-mix(in oklch, var(--color-accent) 42%, transparent),
+      0 0 0 6px color-mix(in oklch, var(--color-accent) 22%, transparent),
+      0 18px 50px -32px color-mix(in oklch, var(--color-accent) 40%, transparent);
+  }
+}
+
+/* ================================
+   Motion: Reduced (hard override)
+================================= */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-intensity: 0;
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+    --dur-4: 1ms;
+    --dur-5: 1ms;
+    --dur-6: 1ms;
+    --dur-7: 1ms;
+  }
+}
+
+:root[data-motion="reduced"] {
+  --motion-intensity: 0;
+  --dur-1: 1ms;
+  --dur-2: 1ms;
+  --dur-3: 1ms;
+  --dur-4: 1ms;
+  --dur-5: 1ms;
+  --dur-6: 1ms;
+  --dur-7: 1ms;
+
+  --ease-out: linear;
+  --ease-in: linear;
+  --ease-in-out: linear;
+  --ease-sheen: linear;
+  --ease-bounce-soft: linear;
+  --ease-snap: linear;
+}
+
+/* ================================
+   Themes (8) — set accent + cinematic overlays
+   Themes may also nudge neutrals to match brand tone.
+================================= */
+
+/* 1) Neutral (default) */
+:root[data-theme="neutral"] {
+  --accent-hsl: 222 92% 58%;
+  --accent-2-hsl: 198 92% 52%;
+  --accent-3-hsl: 268 92% 64%;
+  --tint-hsl: 220 18% 16%;
+
+  --accent-oklch: 0.72 0.17 252;
+  --accent-2-oklch: 0.78 0.17 210;
+  --accent-3-oklch: 0.74 0.18 300;
+  --tint-oklch: 0.22 0.02 255;
+}
+
+/* 2) Ocean */
+:root[data-theme="ocean"] {
+  --accent-hsl: 200 92% 54%;
+  --accent-2-hsl: 176 92% 46%;
+  --accent-3-hsl: 230 92% 60%;
+  --tint-hsl: 205 22% 16%;
+
+  --accent-oklch: 0.76 0.15 220;
+  --accent-2-oklch: 0.78 0.16 170;
+  --accent-3-oklch: 0.74 0.14 260;
+  --tint-oklch: 0.22 0.03 225;
+}
+
+/* 3) Violet */
+:root[data-theme="violet"] {
+  --accent-hsl: 270 92% 62%;
+  --accent-2-hsl: 210 92% 56%;
+  --accent-3-hsl: 320 90% 62%;
+  --tint-hsl: 270 18% 16%;
+
+  --accent-oklch: 0.74 0.18 305;
+  --accent-2-oklch: 0.74 0.14 255;
+  --accent-3-oklch: 0.72 0.20 345;
+  --tint-oklch: 0.22 0.03 305;
+}
+
+/* 4) Sunset */
+:root[data-theme="sunset"] {
+  --accent-hsl: 16 92% 56%;
+  --accent-2-hsl: 44 92% 56%;
+  --accent-3-hsl: 310 90% 60%;
+  --tint-hsl: 18 18% 16%;
+
+  --accent-oklch: 0.74 0.18 42;
+  --accent-2-oklch: 0.84 0.16 78;
+  --accent-3-oklch: 0.72 0.19 342;
+  --tint-oklch: 0.22 0.03 48;
+}
+
+/* 5) Forest */
+:root[data-theme="forest"] {
+  --accent-hsl: 145 72% 44%;
+  --accent-2-hsl: 190 72% 46%;
+  --accent-3-hsl: 80 84% 48%;
+  --tint-hsl: 145 18% 15%;
+
+  --accent-oklch: 0.72 0.16 155;
+  --accent-2-oklch: 0.76 0.12 200;
+  --accent-3-oklch: 0.82 0.15 115;
+  --tint-oklch: 0.22 0.03 155;
+}
+
+/* 6) Mono (highly neutral, minimal chroma) */
+:root[data-theme="mono"] {
+  --accent-hsl: 220 8% 64%;
+  --accent-2-hsl: 220 8% 56%;
+  --accent-3-hsl: 220 8% 72%;
+  --tint-hsl: 220 10% 16%;
+
+  --accent-oklch: 0.78 0.02 255;
+  --accent-2-oklch: 0.72 0.02 255;
+  --accent-3-oklch: 0.82 0.02 255;
+  --tint-oklch: 0.22 0.01 255;
+}
+
+/* 7) Rose */
+:root[data-theme="rose"] {
+  --accent-hsl: 332 90% 60%;
+  --accent-2-hsl: 12 92% 58%;
+  --accent-3-hsl: 265 90% 62%;
+  --tint-hsl: 332 18% 16%;
+
+  --accent-oklch: 0.72 0.20 350;
+  --accent-2-oklch: 0.74 0.19 32;
+  --accent-3-oklch: 0.74 0.17 305;
+  --tint-oklch: 0.22 0.03 350;
+}
+
+/* 8) Carbon (deeper blacks, crisp edges, bright tech accent) */
+:root[data-theme="carbon"] {
+  /* Neutrals tilt darker and more neutral */
+  --n0-hsl: 220 18% 4%;
+  --n1-hsl: 220 16% 7%;
+  --n2-hsl: 220 14% 10%;
+  --n3-hsl: 220 12% 14%;
+  --n4-hsl: 220 10% 20%;
+  --n5-hsl: 220 9% 28%;
+
+  --text-hsl: 220 20% 96%;
+  --text-muted-hsl: 220 10% 78%;
+  --text-dim-hsl: 220 9% 66%;
+
+  --n0-oklch: 0.11 0.01 255;
+  --n1-oklch: 0.14 0.01 255;
+  --n2-oklch: 0.17 0.01 255;
+  --n3-oklch: 0.21 0.01 255;
+  --n4-oklch: 0.27 0.01 255;
+  --n5-oklch: 0.36 0.01 255;
+
+  --text-oklch: 0.95 0.01 255;
+  --text-muted-oklch: 0.80 0.01 255;
+  --text-dim-oklch: 0.72 0.01 255;
+
+  /* Tech accent */
+  --accent-hsl: 192 92% 54%;
+  --accent-2-hsl: 268 92% 66%;
+  --accent-3-hsl: 46 92% 56%;
+  --tint-hsl: 210 10% 10%;
+
+  --accent-oklch: 0.78 0.16 205;
+  --accent-2-oklch: 0.76 0.17 305;
+  --accent-3-oklch: 0.84 0.16 78;
+  --tint-oklch: 0.18 0.01 255;
+}
+
+/* ================================
+   Theme Cinematic Overlays: refine per mode
+   (kept tokenized; components pick these up)
+================================= */
+:root[data-mode="dark"] {
+  --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, hsl(var(--accent-hsl) / 0.18), transparent 55%);
+  --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, hsl(var(--accent-2-hsl) / 0.12), transparent 60%);
+  --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, hsl(var(--accent-3-hsl) / 0.10), transparent 62%);
+  --cinema-sheen: linear-gradient(105deg, transparent 0%, hsl(var(--accent-hsl) / 0.08) 40%, transparent 72%);
+}
+
+:root[data-mode="light"] {
+  --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, hsl(var(--accent-hsl) / 0.12), transparent 55%);
+  --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, hsl(var(--accent-2-hsl) / 0.08), transparent 60%);
+  --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, hsl(var(--accent-3-hsl) / 0.07), transparent 62%);
+  --cinema-sheen: linear-gradient(105deg, transparent 0%, hsl(var(--accent-hsl) / 0.06) 40%, transparent 72%);
+}
+
+@supports (color: oklch(0.7 0.1 250)) {
+  :root[data-mode="dark"] {
+    --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, color-mix(in oklch, var(--color-accent) 16%, transparent), transparent 55%);
+    --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, color-mix(in oklch, var(--color-accent-2) 12%, transparent), transparent 60%);
+    --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, color-mix(in oklch, var(--color-accent-3) 10%, transparent), transparent 62%);
+    --cinema-sheen: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in oklch, var(--color-accent) 8%, transparent) 40%,
+      transparent 72%
+    );
+  }
+
+  :root[data-mode="light"] {
+    --cinema-overlay-1: radial-gradient(1200px 700px at 18% 12%, color-mix(in oklch, var(--color-accent) 12%, transparent), transparent 55%);
+    --cinema-overlay-2: radial-gradient(900px 600px at 78% 18%, color-mix(in oklch, var(--color-accent-2) 8%, transparent), transparent 60%);
+    --cinema-overlay-3: radial-gradient(900px 700px at 55% 85%, color-mix(in oklch, var(--color-accent-3) 7%, transparent), transparent 62%);
+    --cinema-sheen: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in oklch, var(--color-accent) 6%, transparent) 40%,
+      transparent 72%
+    );
+  }
+}

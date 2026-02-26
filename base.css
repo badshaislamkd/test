@@ -1,0 +1,371 @@
+/* base.css — Global reset, typography, accessibility, base primitives (no layout/component styling) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  block-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark light;
+  scroll-behavior: auto;
+  font-family: var(--app-font-sans);
+  font-weight: var(--app-font-weight-regular);
+  line-height: var(--app-line-height-body);
+  letter-spacing: var(--app-letter-normal);
+  text-rendering: geometricPrecision;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden; /* app manages internal scrollers */
+}
+
+body {
+  margin: 0;
+  min-block-size: 100%;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-text);
+}
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  max-inline-size: 100%;
+}
+
+img,
+video {
+  block-size: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Remove default outlines but keep focus-visible ring via tokens */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+::placeholder {
+  color: var(--color-text-dim);
+  opacity: 0.9;
+}
+
+hr {
+  border: 0;
+  border-top: var(--border-1) solid var(--color-border);
+  margin: var(--space-6) 0;
+}
+
+kbd,
+code,
+pre,
+.mono {
+  font-family: var(--app-font-mono);
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* ===== Scrollbar tokens (app uses internal scrollers) ===== */
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+/* ===== Screen Reader Only ===== */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ===== Skip link (AAA) ===== */
+.skip-link {
+  position: fixed;
+  z-index: var(--z-overlay);
+  top: var(--space-4);
+  left: var(--space-4);
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-2);
+  background: var(--glass-bg-strong);
+  border: var(--border-1) solid var(--glass-border);
+  color: var(--color-text);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-md);
+  transform: translate3d(0, -160%, 0);
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translate3d(0, 0, 0);
+}
+
+/* ===== Typography utilities (used across views) ===== */
+.h1,
+.h2,
+.h3 {
+  margin: 0;
+  letter-spacing: var(--app-letter-tight);
+}
+
+.h1 {
+  font-size: clamp(1.25rem, 1.08rem + 0.8vw, 1.9rem);
+  font-weight: var(--app-font-weight-bold);
+  line-height: var(--app-line-height-tight);
+}
+
+.h2 {
+  font-size: clamp(1.06rem, 0.98rem + 0.5vw, 1.34rem);
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-line-height-tight);
+}
+
+.h3 {
+  font-size: 0.98rem;
+  font-weight: var(--app-font-weight-semibold);
+  line-height: var(--app-line-height-tight);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.94rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.hint {
+  margin-top: var(--space-2);
+  color: var(--color-text-dim);
+  font-size: 0.86rem;
+  line-height: var(--app-line-height-relaxed);
+}
+
+/* Helpful inline tokens */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.7em;
+  padding: 0.15em 0.5em;
+  border-radius: 10px;
+  border: var(--border-1) solid var(--color-border);
+  background: color-mix(in oklch, var(--color-surface-2) 72%, transparent);
+  box-shadow: 0 8px 18px -16px color-mix(in oklch, black 34%, transparent);
+  font-family: var(--app-font-mono);
+  font-size: 0.84em;
+  line-height: 1.2;
+}
+
+@supports not (color: color-mix(in oklch, white, black)) {
+  .kbd {
+    background: hsl(var(--n2-hsl) / 0.72);
+    box-shadow: 0 8px 18px -16px rgb(0 0 0 / 0.34);
+  }
+}
+
+.sep {
+  display: inline-block;
+  margin-inline: var(--space-2);
+  opacity: 0.65;
+}
+
+/* Flex spacer utility */
+.spacer {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* ===== App-wide background cinematic overlays (token-driven) ===== */
+/* The overlay is applied to body via pseudo-element to avoid extra markup.
+   No layout assumptions; it remains behind all content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--cinema-overlay-1), var(--cinema-overlay-2), var(--cinema-overlay-3),
+    radial-gradient(900px 680px at 55% 10%, hsl(var(--tint-hsl) / 0.28), transparent 62%),
+    repeating-linear-gradient(135deg, hsl(var(--text-hsl) / 0.012) 0 1px, transparent 1px 6px);
+  background-blend-mode: screen, screen, screen, normal, normal;
+  transform: translate3d(0, 0, 0);
+  opacity: calc(0.9 + (var(--motion-intensity) * 0.1));
+}
+
+:root[data-mode="light"] body::before {
+  background-blend-mode: multiply, multiply, multiply, normal, normal;
+  opacity: calc(0.7 + (var(--motion-intensity) * 0.2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    opacity: 0.75;
+  }
+}
+
+:root[data-motion="reduced"] body::before {
+  opacity: 0.75;
+}
+
+/* ===== Reduced motion hardening ===== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+:root[data-motion="reduced"] {
+  scroll-behavior: auto !important;
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* ===== Inputs: ensure caret and autofill readability ===== */
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text);
+  transition: background-color 600000ms linear;
+  box-shadow: 0 0 0 9999px color-mix(in oklch, var(--color-surface-1) 92%, transparent) inset;
+}
+
+@supports not (color: color-mix(in oklch, white, black)) {
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    box-shadow: 0 0 0 9999px hsl(var(--n1-hsl) / 0.92) inset;
+  }
+}
+
+/* ===== Accessible tap targets baseline (components may override) ===== */
+:where(button, [role="button"], a, input, select, textarea) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(input, textarea, select) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media (pointer: coarse) {
+  :where(button, [role="button"], a) {
+    min-block-size: 44px;
+  }
+}

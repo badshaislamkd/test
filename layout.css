@@ -1,0 +1,667 @@
+/* layout.css — Application shell layout (grid/flex/positioning/containment)
+   - No component aesthetics beyond structural alignment.
+   - Uses tokenized sizes from tokens.css.
+*/
+
+:root {
+  --topbar-base: 64px;
+  --topbar-height: calc(var(--topbar-base) + env(safe-area-inset-top));
+  --topbar-progress-height: 3px;
+
+  --sidebar-collapsed-width: 76px;
+
+  --shell-pad: var(--space-4);
+  --shell-gap: var(--space-4);
+
+  --overlay-pad: var(--space-6);
+  --modal-max-w: 780px;
+  --command-max-w: 760px;
+}
+
+/* Hidden attribute should be hard-hidden across the system */
+[hidden] {
+  display: none !important;
+}
+
+/* Root: fixed header + full-viewport shell */
+.app-root {
+  position: relative;
+  min-block-size: 100dvh;
+  inline-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* =========================
+   Topbar (fixed, always visible)
+========================= */
+.app-topbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+
+  block-size: var(--topbar-height);
+  min-block-size: var(--topbar-height);
+
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.2fr) minmax(280px, 1fr);
+  align-items: center;
+  column-gap: var(--space-5);
+
+  padding-inline: calc(var(--container-gutter) + env(safe-area-inset-left))
+    calc(var(--container-gutter) + env(safe-area-inset-right));
+  padding-block-start: env(safe-area-inset-top);
+  padding-block-end: 0;
+
+  /* structural containment to reduce accidental layout invalidation */
+  contain: layout paint style;
+}
+
+.topbar-left,
+.topbar-center,
+.topbar-right {
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar-left {
+  justify-content: flex-start;
+}
+
+.topbar-center {
+  justify-content: center;
+}
+
+.topbar-right {
+  justify-content: flex-end;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+}
+
+.topbar-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--topbar-progress-height);
+  pointer-events: none;
+}
+
+.topbar-progress-bar {
+  inline-size: 0%;
+  block-size: 100%;
+  transform: translate3d(0, 0, 0);
+  will-change: inline-size, transform, opacity;
+}
+
+/* =========================
+   Shell
+========================= */
+.app-shell {
+  position: relative;
+  block-size: 100dvh;
+  inline-size: 100%;
+  padding-block-start: var(--topbar-height);
+  overflow: hidden;
+
+  display: flex;
+  align-items: stretch;
+}
+
+/* Sidebar */
+.app-sidebar {
+  position: relative;
+  z-index: var(--z-sidebar);
+
+  inline-size: var(--sidebar-width);
+  flex: 0 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+
+  contain: layout paint style;
+}
+
+.nav {
+  flex: 0 0 auto;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--shell-pad);
+  padding-block-end: var(--space-3);
+}
+
+.sidebar-panels {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  padding-inline: var(--shell-pad);
+  padding-block: 0 var(--shell-pad);
+
+  display: grid;
+  gap: var(--space-4);
+
+  contain: content;
+}
+
+/* Main */
+.app-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+
+  contain: layout paint style;
+}
+
+/* =========================
+   Views
+========================= */
+.view {
+  position: relative;
+  block-size: 100%;
+  min-block-size: 0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  contain: layout paint style;
+}
+
+.view-header {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  padding: var(--shell-pad);
+  padding-block-end: var(--space-3);
+}
+
+.view-title {
+  min-inline-size: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.view-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.view-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+
+  overflow: hidden;
+  padding: var(--shell-pad);
+  padding-block-start: var(--space-2);
+}
+
+/* =========================
+   Tasks View (split layout)
+========================= */
+.view-tasks .view-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, min(44vw, var(--detail-width)));
+  gap: var(--shell-gap);
+  align-items: stretch;
+}
+
+.virtualized {
+  min-inline-size: 0;
+  min-block-size: 0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  contain: layout paint style;
+}
+
+.virtual-scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  /* Helps prevent layout thrash inside virtualized list */
+  contain: content;
+
+  /* Smooth scrolling is JS-controlled; keep CSS neutral */
+  scroll-behavior: auto;
+}
+
+.virtual-spacer {
+  block-size: 0px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  padding-inline: var(--space-1);
+  padding-block: var(--space-2) var(--space-7);
+
+  min-inline-size: 0;
+}
+
+.empty-state {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: var(--space-8) var(--space-6);
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Detail pane */
+.detail-pane {
+  min-inline-size: 0;
+  min-block-size: 0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  contain: content;
+}
+
+.detail-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  padding: var(--space-4);
+  padding-block-end: var(--space-3);
+}
+
+.detail-form {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  padding: var(--space-4);
+  padding-block-start: var(--space-2);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.detail-section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.detail-footer {
+  margin-block-start: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.subtask-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* =========================
+   Kanban
+========================= */
+.view-kanban .view-body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.kanban-board {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  contain: content;
+}
+
+.kanban-columns {
+  display: flex;
+  gap: var(--space-4);
+  align-items: stretch;
+
+  padding: var(--space-4);
+  min-block-size: 100%;
+  min-inline-size: max-content;
+}
+
+.kanban-col {
+  flex: 0 0 320px;
+  min-block-size: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.kanban-col-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  padding-block: var(--space-3);
+}
+
+/* =========================
+   Calendar
+========================= */
+.view-calendar .view-body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.calendar-grid {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  display: grid;
+  grid-template-columns: repeat(7, minmax(140px, 1fr));
+  grid-auto-rows: minmax(120px, auto);
+  gap: var(--space-3);
+
+  padding: var(--space-2);
+  contain: content;
+}
+
+/* =========================
+   Insights
+========================= */
+.view-insights .view-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-4);
+
+  padding-block-start: var(--space-2);
+  contain: content;
+}
+
+.insights-panel {
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.insights-canvas {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.insights-metrics {
+  min-inline-size: 0;
+  min-block-size: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* =========================
+   Settings
+========================= */
+.view-settings .view-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  padding-block-start: var(--space-2);
+  contain: content;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* =========================
+   Overlays / Modals / Command palette
+========================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+
+  display: grid;
+  place-items: center;
+
+  padding: var(--overlay-pad);
+}
+
+.modal,
+.command {
+  inline-size: min(100%, var(--modal-max-w));
+  max-inline-size: min(100%, var(--modal-max-w));
+  max-block-size: min(86dvh, 820px);
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+
+  contain: layout paint style;
+}
+
+.command {
+  inline-size: min(100%, var(--command-max-w));
+  max-inline-size: min(100%, var(--command-max-w));
+}
+
+.modal-header,
+.command-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  padding-block-end: var(--space-3);
+}
+
+.modal-body,
+.command-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  padding-block-start: var(--space-2);
+
+  contain: content;
+}
+
+.modal-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  padding-block-start: var(--space-3);
+}
+
+.command-results {
+  margin-block-start: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* =========================
+   Toast Region
+========================= */
+.toast-region {
+  position: fixed;
+  z-index: var(--z-toast);
+
+  inset-inline-end: calc(var(--space-4) + env(safe-area-inset-right));
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  max-inline-size: min(420px, 92vw);
+  pointer-events: none; /* toasts can re-enable pointer-events individually */
+}
+
+/* =========================
+   Responsive
+========================= */
+@media (max-width: 1120px) {
+  .view-insights .view-body {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .app-topbar {
+    grid-template-columns: minmax(220px, 1fr) minmax(240px, 1fr) minmax(220px, 1fr);
+  }
+
+  .view-tasks .view-body {
+    grid-template-columns: 1fr;
+  }
+
+  /* Detail pane becomes an off-canvas drawer on small screens.
+     Open/close is controlled by root dataset: data-detail="open". */
+  .detail-pane {
+    position: fixed;
+    z-index: var(--z-modal);
+
+    inset-inline-end: 0;
+    inset-block-start: var(--topbar-height);
+    inset-block-end: 0;
+
+    inline-size: min(94vw, var(--detail-width));
+    transform: translate3d(106%, 0, 0);
+    will-change: transform;
+
+    max-inline-size: 100vw;
+    block-size: calc(100dvh - var(--topbar-height));
+  }
+
+  :root[data-detail="open"] .detail-pane {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  /* Sidebar becomes off-canvas (mobile nav). Controlled by :root[data-sidebar="open"]. */
+  .app-sidebar {
+    position: fixed;
+    inset-inline-start: 0;
+    inset-block-start: var(--topbar-height);
+    inset-block-end: 0;
+
+    inline-size: min(92vw, var(--sidebar-width));
+    transform: translate3d(-106%, 0, 0);
+    will-change: transform;
+
+    block-size: calc(100dvh - var(--topbar-height));
+  }
+
+  :root[data-sidebar="open"] .app-sidebar {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Collapsed sidebar (desktop); UI toggles :root[data-sidebar="collapsed"] */
+@media (min-width: 861px) {
+  :root[data-sidebar="collapsed"] .app-sidebar {
+    inline-size: var(--sidebar-collapsed-width);
+  }
+}
+
+/* Focus mode: prioritize content; hide sidebar. UI toggles :root[data-focus="on"] */
+:root[data-focus="on"] .app-sidebar {
+  display: none;
+}
+
+:root[data-focus="on"] .view-tasks .view-body {
+  grid-template-columns: 1fr;
+}
+
+/* Reduced motion: remove off-canvas transitions but keep transforms in final state */
+:root[data-motion="reduced"] .detail-pane,
+:root[data-motion="reduced"] .app-sidebar {
+  transition: none !important;
+}

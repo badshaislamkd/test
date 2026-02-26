@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en" data-theme="neutral" data-mode="dark" data-contrast="normal" data-motion="full" data-motion-intensity="1">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="Elite Enterprise SaaS Task System — cinematic motion, robust offline storage, virtualized UI." />
+    <meta name="application-name" content="Elite Tasks" />
+    <meta name="theme-color" content="#0b0f14" />
+
+    <title>Elite Tasks — Enterprise Motion SaaS</title>
+
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="layout.css" />
+    <link rel="stylesheet" href="components.css" />
+
+    <script>
+      (() => {
+        try {
+          const safeRead = (k) => {
+            try {
+              const v = localStorage.getItem(k);
+              return typeof v === "string" ? v : null;
+            } catch {
+              return null;
+            }
+          };
+
+          const root = document.documentElement;
+
+          const theme = safeRead("app.theme") || root.getAttribute("data-theme") || "neutral";
+          const mode = safeRead("app.mode") || root.getAttribute("data-mode") || "dark";
+          const contrast = safeRead("app.contrast") || root.getAttribute("data-contrast") || "normal";
+
+          const motion = safeRead("app.motion") || root.getAttribute("data-motion") || "full";
+          const motionIntensity = safeRead("app.motionIntensity") || root.getAttribute("data-motion-intensity") || "1";
+
+          root.setAttribute("data-theme", theme);
+          root.setAttribute("data-mode", mode);
+          root.setAttribute("data-contrast", contrast);
+          root.setAttribute("data-motion", motion);
+          root.setAttribute("data-motion-intensity", motionIntensity);
+
+          const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (prefersReduced) root.setAttribute("data-motion", "reduced");
+        } catch {
+          // Intentionally silent: bootstrapped error safety will handle runtime surfacing.
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#app-main">Skip to content</a>
+
+    <noscript>
+      <section class="noscript" role="alert" aria-live="assertive">
+        <h1>JavaScript Required</h1>
+        <p>This application requires JavaScript to run. Please enable JavaScript and reload.</p>
+      </section>
+    </noscript>
+
+    <div id="app-root" class="app-root">
+      <!-- Top App Bar -->
+      <header class="app-topbar" role="banner">
+        <div class="topbar-left">
+          <button
+            id="nav-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle navigation panel"
+            aria-controls="app-sidebar"
+            aria-expanded="true"
+            data-action="nav:toggle"
+            aria-keyshortcuts="Alt+N"
+          >
+            <span class="icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" focusable="false" aria-hidden="true">
+                <path d="M3 5.25h14M3 10h14M3 14.75h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="brand" aria-label="Application brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" focusable="false" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brand-g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="currentColor" stop-opacity="1" />
+                    <stop offset="1" stop-color="currentColor" stop-opacity=".55" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M11 1.6c5.2 0 9.4 4.2 9.4 9.4S16.2 20.4 11 20.4 1.6 16.2 1.6 11 5.8 1.6 11 1.6Z"
+                  fill="none"
+                  stroke="url(#brand-g)"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M6.2 11.1l2.6 2.7 6.9-7.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">Elite Tasks</div>
+              <div class="brand-subtitle" id="app-status-subtitle">Offline-ready • Cinematic Motion</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="search-shell" role="search" aria-label="Search tasks">
+            <label class="sr-only" for="global-search">Search</label>
+            <input
+              id="global-search"
+              class="search-input"
+              type="search"
+              inputmode="search"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search tasks (fuzzy)"
+              aria-describedby="search-hint"
+              data-action="search:input"
+            />
+            <div id="search-hint" class="search-hint" aria-hidden="true">
+              <span class="kbd">Ctrl</span><span class="kbd">K</span>
+              <span class="sep">•</span>
+              <span class="kbd">/</span>
+            </div>
+            <button
+              id="command-open"
+              class="pill-btn"
+              type="button"
+              data-action="command:open"
+              aria-label="Open command palette"
+              aria-keyshortcuts="Ctrl+K Meta+K"
+            >
+              Command
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-controls" aria-label="Display controls">
+            <div class="segmented" role="group" aria-label="Theme and display">
+              <label class="sr-only" for="theme-select">Theme</label>
+              <select id="theme-select" class="select" aria-label="Theme" data-action="theme:set">
+                <option value="neutral">Neutral</option>
+                <option value="ocean">Ocean</option>
+                <option value="violet">Violet</option>
+                <option value="sunset">Sunset</option>
+                <option value="forest">Forest</option>
+                <option value="mono">Mono</option>
+                <option value="rose">Rose</option>
+                <option value="carbon">Carbon</option>
+              </select>
+
+              <button
+                id="mode-toggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Toggle light or dark mode"
+                data-action="mode:toggle"
+                aria-keyshortcuts="Alt+M"
+              >
+                <span class="icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" focusable="false" aria-hidden="true">
+                    <path
+                      d="M10 2.2a.9.9 0 0 1 .9.9v1.1a.9.9 0 1 1-1.8 0V3.1a.9.9 0 0 1 .9-.9Zm0 12.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4ZM3.1 10a.9.9 0 0 1 .9-.9h1.1a.9.9 0 1 1 0 1.8H4a.9.9 0 0 1-.9-.9Zm11.9 0a.9.9 0 0 1 .9-.9H17a.9.9 0 1 1 0 1.8h-1.1a.9.9 0 0 1-.9-.9ZM5.1 4.9a.9.9 0 0 1 1.3 0l.8.8a.9.9 0 1 1-1.3 1.3l-.8-.8a.9.9 0 0 1 0-1.3Zm8.7 8.7a.9.9 0 0 1 1.3 0l.8.8a.9.9 0 1 1-1.3 1.3l-.8-.8a.9.9 0 0 1 0-1.3ZM10 15.8a.9.9 0 0 1 .9.9V18a.9.9 0 1 1-1.8 0v-1.3a.9.9 0 0 1 .9-.9ZM4.9 14.9a.9.9 0 0 1 1.3 0l.8.8a.9.9 0 1 1-1.3 1.3l-.8-.8a.9.9 0 0 1 0-1.3Zm8.7-8.7a.9.9 0 0 1 1.3 0l.8.8a.9.9 0 1 1-1.3 1.3l-.8-.8a.9.9 0 0 1 0-1.3Z"
+                      fill="currentColor"
+                      opacity=".9"
+                    />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                id="contrast-toggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Toggle high contrast"
+                data-action="contrast:toggle"
+                aria-keyshortcuts="Alt+C"
+              >
+                <span class="icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" focusable="false" aria-hidden="true">
+                    <path
+                      d="M10 2.1a7.9 7.9 0 1 0 0 15.8V2.1Zm0 1.9v12a6 6 0 1 1 0-12Z"
+                      fill="currentColor"
+                      opacity=".9"
+                    />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                id="motion-toggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Toggle reduced motion"
+                data-action="motion:toggle"
+                aria-keyshortcuts="Alt+R"
+              >
+                <span class="icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" focusable="false" aria-hidden="true">
+                    <path
+                      d="M3.2 10a6.8 6.8 0 0 1 13.6 0 6.8 6.8 0 0 1-13.6 0Zm2.1 0a4.7 4.7 0 0 0 7.1 4l-6.2-6.2a4.7 4.7 0 0 0-.9 2.2Zm8.5 2.2a4.7 4.7 0 0 0-6-6l6 6Z"
+                      fill="currentColor"
+                      opacity=".9"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <button
+              id="create-task"
+              class="primary-btn"
+              type="button"
+              data-action="task:create"
+              aria-label="Create a new task"
+              aria-keyshortcuts="N"
+            >
+              <span class="btn-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path d="M9 3.2v11.6M3.2 9h11.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              New
+            </button>
+          </div>
+        </div>
+
+        <!-- Scroll progress + dynamic header shadow are motion-engine driven -->
+        <div class="topbar-progress" aria-hidden="true">
+          <div id="scroll-progress" class="topbar-progress-bar"></div>
+        </div>
+      </header>
+
+      <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="app-sidebar" aria-label="Primary navigation">
+          <nav class="nav" aria-label="Views">
+            <button class="nav-item is-active" type="button" data-action="view:switch" data-view="tasks" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M3.2 4.3h11.6M3.2 9h11.6M3.2 13.7h11.6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <span class="nav-label">Tasks</span>
+            </button>
+
+            <button class="nav-item" type="button" data-action="view:switch" data-view="kanban">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M3.3 4.2h4.3v9.6H3.3V4.2Zm7.1 0h4.3v5.8h-4.3V4.2Z"
+                    fill="currentColor"
+                    opacity=".9"
+                  />
+                </svg>
+              </span>
+              <span class="nav-label">Kanban</span>
+            </button>
+
+            <button class="nav-item" type="button" data-action="view:switch" data-view="calendar">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M5 2.7v2M13 2.7v2M3.5 6.2h11M4.2 4.7h9.6c.9 0 1.6.7 1.6 1.6v8.2c0 .9-.7 1.6-1.6 1.6H4.2c-.9 0-1.6-.7-1.6-1.6V6.3c0-.9.7-1.6 1.6-1.6Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    opacity=".95"
+                  />
+                </svg>
+              </span>
+              <span class="nav-label">Calendar</span>
+            </button>
+
+            <button class="nav-item" type="button" data-action="view:switch" data-view="insights">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M3.2 14.5V3.5M3.2 14.5h11.6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity=".95"
+                  />
+                  <path d="M5.4 12.2l2.4-3.1 2.2 1.9 2.9-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="nav-label">Insights</span>
+            </button>
+
+            <button class="nav-item" type="button" data-action="view:switch" data-view="settings">
+              <span class="nav-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M9 2.6l1 .6 1.1-.2.8 1 .9.4-.1 1.2.7 1-.7 1 .1 1.2-.9.4-.8 1-1.1-.2-1 .6-1-.6-1.1.2-.8-1-.9-.4.1-1.2-.7-1 .7-1-.1-1.2.9-.4.8-1 1.1.2 1-.6Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linejoin="round"
+                    opacity=".95"
+                  />
+                  <path
+                    d="M9 11.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    opacity=".95"
+                  />
+                </svg>
+              </span>
+              <span class="nav-label">Settings</span>
+            </button>
+          </nav>
+
+          <section class="sidebar-panels" aria-label="Sidebar panels">
+            <div class="sidebar-card" role="region" aria-label="Quick filters">
+              <div class="sidebar-card-header">
+                <h2 class="sidebar-card-title">Filters</h2>
+                <button class="icon-btn" type="button" data-action="filters:reset" aria-label="Reset filters">
+                  <span class="icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                      <path
+                        d="M14.8 9a5.8 5.8 0 1 1-1.6-4.1"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M12.6 2.8v3.2h3.2"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+
+              <div class="sidebar-card-body">
+                <div class="field">
+                  <label for="filter-status" class="field-label">Status</label>
+                  <select id="filter-status" class="select" data-action="filters:set" data-filter="status">
+                    <option value="all">All</option>
+                    <option value="todo">To do</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="blocked">Blocked</option>
+                    <option value="done">Done</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="filter-priority" class="field-label">Priority</label>
+                  <select id="filter-priority" class="select" data-action="filters:set" data-filter="priority">
+                    <option value="all">All</option>
+                    <option value="p0">P0</option>
+                    <option value="p1">P1</option>
+                    <option value="p2">P2</option>
+                    <option value="p3">P3</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="filter-labels" class="field-label">Labels</label>
+                  <input
+                    id="filter-labels"
+                    class="input"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-action="filters:labels"
+                    aria-label="Filter by labels (comma separated)"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="filter-date" class="field-label">Due</label>
+                  <select id="filter-date" class="select" data-action="filters:set" data-filter="due">
+                    <option value="all">Any time</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="today">Today</option>
+                    <option value="week">This week</option>
+                    <option value="month">This month</option>
+                    <option value="nodue">No due date</option>
+                  </select>
+                </div>
+
+                <div class="field-inline" role="group" aria-label="Focus and bulk actions">
+                  <button class="ghost-btn" type="button" data-action="focus:toggle" aria-label="Toggle focus mode" aria-keyshortcuts="F">
+                    Focus
+                  </button>
+                  <button class="ghost-btn" type="button" data-action="bulk:toggle" aria-label="Toggle bulk select mode" aria-keyshortcuts="B">
+                    Bulk
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card" role="region" aria-label="Storage actions">
+              <div class="sidebar-card-header">
+                <h2 class="sidebar-card-title">Data</h2>
+              </div>
+              <div class="sidebar-card-body">
+                <div class="field-inline">
+                  <button class="ghost-btn" type="button" data-action="data:export" aria-label="Export data as JSON">
+                    Export
+                  </button>
+                  <button class="ghost-btn" type="button" data-action="data:import" aria-label="Import data from JSON">
+                    Import
+                  </button>
+                </div>
+                <div class="field-inline">
+                  <button class="danger-btn" type="button" data-action="data:reset" aria-label="Reset local database">
+                    Reset
+                  </button>
+                </div>
+                <p class="muted" id="storage-health" aria-live="polite">Storage health: checking…</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="app-main" class="app-main" tabindex="-1">
+          <!-- View: Tasks -->
+          <section id="view-tasks" class="view view-tasks" aria-label="Tasks view">
+            <header class="view-header">
+              <div class="view-title">
+                <h1 class="h1">Tasks</h1>
+                <p class="subtitle" id="tasks-subtitle" aria-live="polite">Ready.</p>
+              </div>
+
+              <div class="view-actions" aria-label="Task actions">
+                <div class="segmented" role="group" aria-label="Sort and grouping">
+                  <label class="sr-only" for="sort-select">Sort</label>
+                  <select id="sort-select" class="select" data-action="sort:set" aria-label="Sort tasks">
+                    <option value="order">Manual</option>
+                    <option value="dueAt">Due date</option>
+                    <option value="priority">Priority</option>
+                    <option value="updatedAt">Recently updated</option>
+                    <option value="createdAt">Recently created</option>
+                  </select>
+
+                  <label class="sr-only" for="group-select">Group</label>
+                  <select id="group-select" class="select" data-action="group:set" aria-label="Group tasks">
+                    <option value="none">No groups</option>
+                    <option value="status">By status</option>
+                    <option value="priority">By priority</option>
+                    <option value="due">By due</option>
+                  </select>
+                </div>
+
+                <button class="ghost-btn" type="button" data-action="undo" aria-label="Undo last change" aria-keyshortcuts="Ctrl+Z Meta+Z">
+                  Undo
+                </button>
+
+                <button class="ghost-btn" type="button" data-action="redo" aria-label="Redo last change" aria-keyshortcuts="Ctrl+Shift+Z Meta+Shift+Z">
+                  Redo
+                </button>
+              </div>
+            </header>
+
+            <div class="view-body">
+              <!-- Virtualized list region -->
+              <div class="virtualized" id="task-viewport" role="region" aria-label="Task list" aria-describedby="task-viewport-help">
+                <p id="task-viewport-help" class="sr-only">
+                  Use arrow keys to navigate tasks. Press Enter to open. Use Space to toggle selection in bulk mode.
+                </p>
+
+                <div class="virtual-scroll" id="task-scroller" tabindex="0" data-action="tasks:scroll" aria-label="Scrollable task list">
+                  <div id="task-spacer-top" class="virtual-spacer" aria-hidden="true"></div>
+
+                  <div id="task-list" class="task-list" role="list" aria-label="Tasks">
+                    <!-- Rendered by UIEngine virtualization -->
+                  </div>
+
+                  <div id="task-spacer-bottom" class="virtual-spacer" aria-hidden="true"></div>
+                </div>
+
+                <div class="empty-state" id="tasks-empty" hidden>
+                  <div class="empty-art" aria-hidden="true">
+                    <svg width="56" height="56" viewBox="0 0 56 56" focusable="false" aria-hidden="true">
+                      <path
+                        d="M28 6c12.2 0 22 9.8 22 22S40.2 50 28 50 6 40.2 6 28 15.8 6 28 6Z"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        opacity=".35"
+                      />
+                      <path
+                        d="M18 29l7 7 13-16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        opacity=".75"
+                      />
+                    </svg>
+                  </div>
+                  <h2 class="h2">No tasks match the current filters.</h2>
+                  <p class="muted">Create a task or reset filters to broaden results.</p>
+                  <div class="empty-actions">
+                    <button class="primary-btn" type="button" data-action="task:create" aria-label="Create a new task from empty state">
+                      New task
+                    </button>
+                    <button class="ghost-btn" type="button" data-action="filters:reset" aria-label="Reset filters from empty state">
+                      Reset filters
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Detail Pane (responsive; becomes drawer on small screens) -->
+              <aside id="detail-pane" class="detail-pane" aria-label="Task details" aria-live="polite">
+                <div class="detail-header">
+                  <h2 class="h2" id="detail-title">Details</h2>
+                  <div class="detail-actions" aria-label="Detail actions">
+                    <button class="icon-btn" type="button" data-action="detail:close" aria-label="Close details" aria-keyshortcuts="Escape">
+                      <span class="icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                          <path d="M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <form id="detail-form" class="detail-form" autocomplete="off" novalidate>
+                  <input type="hidden" id="detail-id" />
+
+                  <div class="field">
+                    <label class="field-label" for="detail-title-input">Title</label>
+                    <input
+                      id="detail-title-input"
+                      class="input"
+                      type="text"
+                      maxlength="180"
+                      autocomplete="off"
+                      spellcheck="false"
+                      required
+                      data-action="detail:edit"
+                      data-field="title"
+                      aria-describedby="detail-title-help"
+                    />
+                    <div id="detail-title-help" class="hint">Press Enter to commit. Esc to revert.</div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="detail-description">Description</label>
+                    <textarea
+                      id="detail-description"
+                      class="textarea"
+                      rows="4"
+                      maxlength="4000"
+                      spellcheck="true"
+                      data-action="detail:edit"
+                      data-field="description"
+                    ></textarea>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label class="field-label" for="detail-status">Status</label>
+                      <select id="detail-status" class="select" data-action="detail:edit" data-field="status">
+                        <option value="todo">To do</option>
+                        <option value="in_progress">In progress</option>
+                        <option value="blocked">Blocked</option>
+                        <option value="done">Done</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="detail-priority">Priority</label>
+                      <select id="detail-priority" class="select" data-action="detail:edit" data-field="priority">
+                        <option value="p0">P0</option>
+                        <option value="p1">P1</option>
+                        <option value="p2">P2</option>
+                        <option value="p3">P3</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label class="field-label" for="detail-due">Due</label>
+                      <input id="detail-due" class="input" type="datetime-local" data-action="detail:edit" data-field="dueAt" />
+                      <div class="hint" id="detail-timezone" aria-live="polite"></div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="detail-estimate">Estimate (minutes)</label>
+                      <input
+                        id="detail-estimate"
+                        class="input"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="5"
+                        data-action="detail:edit"
+                        data-field="estimateMinutes"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label class="field-label" for="detail-tracked">Tracked (minutes)</label>
+                      <input
+                        id="detail-tracked"
+                        class="input"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        step="1"
+                        data-action="detail:edit"
+                        data-field="trackedMinutes"
+                      />
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="detail-labels">Labels</label>
+                      <input
+                        id="detail-labels"
+                        class="input"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        data-action="detail:edit"
+                        data-field="labels"
+                        aria-label="Labels (comma separated)"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="detail-notes">Notes</label>
+                    <textarea id="detail-notes" class="textarea" rows="4" maxlength="8000" data-action="detail:edit" data-field="notes"></textarea>
+                  </div>
+
+                  <div class="detail-section" aria-label="Subtasks">
+                    <div class="detail-section-header">
+                      <h3 class="h3">Subtasks</h3>
+                      <button class="ghost-btn" type="button" data-action="subtask:add" aria-label="Add subtask">
+                        Add
+                      </button>
+                    </div>
+                    <div id="subtask-list" class="subtask-list" role="list" aria-label="Subtasks">
+                      <!-- Rendered -->
+                    </div>
+                  </div>
+
+                  <div class="detail-section" aria-label="Dependencies">
+                    <div class="detail-section-header">
+                      <h3 class="h3">Dependencies</h3>
+                      <button class="ghost-btn" type="button" data-action="dependency:add" aria-label="Add dependency">
+                        Add
+                      </button>
+                    </div>
+                    <div id="dependency-list" class="chip-list" role="list" aria-label="Dependencies">
+                      <!-- Rendered -->
+                    </div>
+                    <p class="muted">Dependencies must exist and cannot form cycles.</p>
+                  </div>
+
+                  <div class="detail-section" aria-label="Recurrence">
+                    <div class="detail-section-header">
+                      <h3 class="h3">Recurrence</h3>
+                      <button class="ghost-btn" type="button" data-action="recurrence:clear" aria-label="Clear recurrence">
+                        Clear
+                      </button>
+                    </div>
+                    <div class="field-grid">
+                      <div class="field">
+                        <label class="field-label" for="detail-recur">Rule</label>
+                        <select id="detail-recur" class="select" data-action="detail:edit" data-field="recurrence">
+                          <option value="none">None</option>
+                          <option value="daily">Daily</option>
+                          <option value="weekly">Weekly</option>
+                          <option value="monthly">Monthly</option>
+                          <option value="weekday">Weekdays</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field-label" for="detail-recur-count">Occurrences</label>
+                        <input
+                          id="detail-recur-count"
+                          class="input"
+                          type="number"
+                          inputmode="numeric"
+                          min="0"
+                          step="1"
+                          data-action="detail:edit"
+                          data-field="recurrenceCount"
+                          aria-label="Recurrence occurrence cap"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="detail-footer" aria-label="Task operations">
+                    <button class="danger-btn" type="button" data-action="task:delete" aria-label="Soft delete task">
+                      Delete
+                    </button>
+                    <div class="spacer"></div>
+                    <button class="ghost-btn" type="button" data-action="task:duplicate" aria-label="Duplicate task">
+                      Duplicate
+                    </button>
+                    <button class="primary-btn" type="button" data-action="task:save" aria-label="Save task changes">
+                      Save
+                    </button>
+                  </div>
+
+                  <div class="meta" aria-label="Task metadata">
+                    <div class="meta-row">
+                      <span class="meta-k">Created</span>
+                      <span class="meta-v" id="meta-created">—</span>
+                    </div>
+                    <div class="meta-row">
+                      <span class="meta-k">Updated</span>
+                      <span class="meta-v" id="meta-updated">—</span>
+                    </div>
+                    <div class="meta-row">
+                      <span class="meta-k">Order</span>
+                      <span class="meta-v" id="meta-order">—</span>
+                    </div>
+                  </div>
+                </form>
+              </aside>
+            </div>
+          </section>
+
+          <!-- View: Kanban -->
+          <section id="view-kanban" class="view view-kanban" aria-label="Kanban view" hidden>
+            <header class="view-header">
+              <div class="view-title">
+                <h1 class="h1">Kanban</h1>
+                <p class="subtitle" aria-live="polite" id="kanban-subtitle">Drag to reorder. Dependencies are validated on drop.</p>
+              </div>
+
+              <div class="view-actions" aria-label="Kanban actions">
+                <button class="ghost-btn" type="button" data-action="kanban:compact" aria-label="Toggle compact columns">
+                  Compact
+                </button>
+                <button class="ghost-btn" type="button" data-action="kanban:swimlanes" aria-label="Toggle swimlanes">
+                  Swimlanes
+                </button>
+              </div>
+            </header>
+
+            <div class="view-body">
+              <div id="kanban-board" class="kanban-board" role="region" aria-label="Kanban board">
+                <div class="kanban-columns" role="list" aria-label="Kanban columns">
+                  <!-- Rendered by UIEngine -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- View: Calendar -->
+          <section id="view-calendar" class="view view-calendar" aria-label="Calendar view" hidden>
+            <header class="view-header">
+              <div class="view-title">
+                <h1 class="h1">Calendar</h1>
+                <p class="subtitle" aria-live="polite" id="calendar-subtitle">Due dates across your timezone context.</p>
+              </div>
+
+              <div class="view-actions" aria-label="Calendar actions">
+                <div class="segmented" role="group" aria-label="Month navigation">
+                  <button class="ghost-btn" type="button" data-action="calendar:prev" aria-label="Previous month">Prev</button>
+                  <button class="ghost-btn" type="button" data-action="calendar:today" aria-label="Jump to today">Today</button>
+                  <button class="ghost-btn" type="button" data-action="calendar:next" aria-label="Next month">Next</button>
+                </div>
+
+                <div class="pill" id="calendar-title" aria-live="polite" aria-atomic="true">—</div>
+              </div>
+            </header>
+
+            <div class="view-body">
+              <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Calendar grid" aria-readonly="true">
+                <!-- Rendered by UIEngine -->
+              </div>
+            </div>
+          </section>
+
+          <!-- View: Insights -->
+          <section id="view-insights" class="view view-insights" aria-label="Insights view" hidden>
+            <header class="view-header">
+              <div class="view-title">
+                <h1 class="h1">Insights</h1>
+                <p class="subtitle" aria-live="polite" id="insights-subtitle">Canvas-rendered trends with motion-aware sampling.</p>
+              </div>
+
+              <div class="view-actions" aria-label="Insights actions">
+                <button class="ghost-btn" type="button" data-action="insights:range" data-range="7d" aria-label="Show last 7 days">
+                  7d
+                </button>
+                <button class="ghost-btn" type="button" data-action="insights:range" data-range="30d" aria-label="Show last 30 days">
+                  30d
+                </button>
+                <button class="ghost-btn" type="button" data-action="insights:range" data-range="90d" aria-label="Show last 90 days">
+                  90d
+                </button>
+                <button class="ghost-btn" type="button" data-action="insights:refresh" aria-label="Refresh insights">Refresh</button>
+              </div>
+            </header>
+
+            <div class="view-body">
+              <div class="insights-panel" role="region" aria-label="Insights canvas panel">
+                <canvas id="insights-canvas" class="insights-canvas" width="1200" height="560" aria-label="Insights chart"></canvas>
+                <div class="insights-legend" id="insights-legend" aria-label="Chart legend" role="list"></div>
+              </div>
+
+              <div class="insights-metrics" id="insights-metrics" role="region" aria-label="Insights metrics">
+                <!-- Rendered -->
+              </div>
+            </div>
+          </section>
+
+          <!-- View: Settings -->
+          <section id="view-settings" class="view view-settings" aria-label="Settings view" hidden>
+            <header class="view-header">
+              <div class="view-title">
+                <h1 class="h1">Settings</h1>
+                <p class="subtitle" aria-live="polite">System configuration with defensive persistence.</p>
+              </div>
+            </header>
+
+            <div class="view-body">
+              <div class="settings-grid">
+                <section class="panel" aria-label="Motion settings">
+                  <header class="panel-header">
+                    <h2 class="h2">Motion</h2>
+                  </header>
+                  <div class="panel-body">
+                    <div class="field">
+                      <label class="field-label" for="motion-intensity">Intensity</label>
+                      <input
+                        id="motion-intensity"
+                        class="range"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="1"
+                        data-action="motion:intensity"
+                        aria-label="Motion intensity"
+                      />
+                      <div class="hint">0 disables non-essential effects. Reduced motion is always respected.</div>
+                    </div>
+
+                    <div class="field-inline">
+                      <button class="ghost-btn" type="button" data-action="motion:demo" aria-label="Run motion demo">
+                        Demo
+                      </button>
+                      <button class="ghost-btn" type="button" data-action="motion:reset" aria-label="Reset motion preferences">
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="panel" aria-label="Theme settings">
+                  <header class="panel-header">
+                    <h2 class="h2">Theme</h2>
+                  </header>
+                  <div class="panel-body">
+                    <div class="field">
+                      <label class="field-label" for="settings-theme">Theme</label>
+                      <select id="settings-theme" class="select" data-action="theme:set" aria-label="Theme selection">
+                        <option value="neutral">Neutral</option>
+                        <option value="ocean">Ocean</option>
+                        <option value="violet">Violet</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="forest">Forest</option>
+                        <option value="mono">Mono</option>
+                        <option value="rose">Rose</option>
+                        <option value="carbon">Carbon</option>
+                      </select>
+                    </div>
+
+                    <div class="field-inline">
+                      <button class="ghost-btn" type="button" data-action="mode:toggle" aria-label="Toggle light or dark mode">
+                        Light/Dark
+                      </button>
+                      <button class="ghost-btn" type="button" data-action="contrast:toggle" aria-label="Toggle high contrast">
+                        Contrast
+                      </button>
+                    </div>
+
+                    <div class="hint">Shadows and focus glows are recalculated per theme and mode.</div>
+                  </div>
+                </section>
+
+                <section class="panel" aria-label="Database settings">
+                  <header class="panel-header">
+                    <h2 class="h2">Database</h2>
+                  </header>
+                  <div class="panel-body">
+                    <div class="field-inline">
+                      <button class="ghost-btn" type="button" data-action="data:export" aria-label="Export database">
+                        Export JSON
+                      </button>
+                      <button class="ghost-btn" type="button" data-action="data:import" aria-label="Import database">
+                        Import JSON
+                      </button>
+                    </div>
+                    <div class="field-inline">
+                      <button class="danger-btn" type="button" data-action="data:reset" aria-label="Reset database">
+                        Full Reset
+                      </button>
+                    </div>
+                    <p class="muted" id="db-version" aria-live="polite">Schema: —</p>
+                    <p class="muted" id="db-last-backup" aria-live="polite">Backup: —</p>
+                  </div>
+                </section>
+
+                <section class="panel" aria-label="Accessibility settings">
+                  <header class="panel-header">
+                    <h2 class="h2">Accessibility</h2>
+                  </header>
+                  <div class="panel-body">
+                    <div class="field-inline" role="group" aria-label="Accessibility toggles">
+                      <button class="ghost-btn" type="button" data-action="a11y:increaseText" aria-label="Increase base text size">
+                        Larger text
+                      </button>
+                      <button class="ghost-btn" type="button" data-action="a11y:decreaseText" aria-label="Decrease base text size">
+                        Smaller text
+                      </button>
+                    </div>
+                    <div class="hint">Keyboard navigation is supported across views, dialogs, and virtualized lists.</div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Command Palette -->
+      <div id="command-overlay" class="overlay" hidden>
+        <div
+          id="command-palette"
+          class="command"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command palette"
+          aria-describedby="command-help"
+        >
+          <div class="command-header">
+            <div class="command-title">Command Palette</div>
+            <button class="icon-btn" type="button" data-action="command:close" aria-label="Close command palette">
+              <span class="icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path d="M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="command-body">
+            <label class="sr-only" for="command-input">Type a command</label>
+            <input
+              id="command-input"
+              class="input command-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              inputmode="text"
+              aria-label="Command input"
+              data-action="command:input"
+            />
+            <p id="command-help" class="hint">
+              Navigate with ↑ ↓ • Execute with Enter • Close with Esc
+            </p>
+
+            <div class="command-results" role="listbox" aria-label="Command results" id="command-results">
+              <!-- Rendered -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Import / Export Modal -->
+      <div id="data-overlay" class="overlay" hidden>
+        <div id="data-modal" class="modal" role="dialog" aria-modal="true" aria-label="Data transfer">
+          <div class="modal-header">
+            <div class="modal-title" id="data-modal-title">Data</div>
+            <button class="icon-btn" type="button" data-action="data:close" aria-label="Close data modal">
+              <span class="icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path d="M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <div class="field">
+              <label class="field-label" for="data-textarea">JSON</label>
+              <textarea
+                id="data-textarea"
+                class="textarea mono"
+                rows="12"
+                spellcheck="false"
+                aria-label="JSON payload"
+              ></textarea>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field-label" for="import-mode">Import mode</label>
+                <select id="import-mode" class="select" aria-label="Import mode">
+                  <option value="merge">Merge</option>
+                  <option value="replace">Replace</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="import-validate">Validation</label>
+                <select id="import-validate" class="select" aria-label="Import validation">
+                  <option value="strict">Strict</option>
+                  <option value="bestEffort">Best effort</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer" aria-label="Data actions">
+            <button class="ghost-btn" type="button" data-action="data:exportToTextarea" aria-label="Export to textarea">
+              Fill export
+            </button>
+            <div class="spacer"></div>
+            <button class="ghost-btn" type="button" data-action="data:importFromTextarea" aria-label="Import from textarea">
+              Import
+            </button>
+            <button class="primary-btn" type="button" data-action="data:download" aria-label="Download export JSON">
+              Download
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Toast Region -->
+      <div id="toast-region" class="toast-region" role="region" aria-label="Notifications" aria-live="polite" aria-relevant="additions text">
+        <!-- Toasts are appended here -->
+      </div>
+
+      <!-- Global SR-only announcer -->
+      <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Templates -->
+      <template id="tpl-task-card">
+        <article class="task-card" role="listitem" tabindex="-1" data-task-id="">
+          <div class="task-card-top">
+            <button class="task-check" type="button" data-action="task:toggleDone" aria-label="Toggle completion">
+              <span class="task-check-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                  <path
+                    d="M3.2 9.3l3.4 3.4 8.2-8.6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <span class="task-check-ring" aria-hidden="true"></span>
+            </button>
+
+            <div class="task-main">
+              <div class="task-title-row">
+                <h3 class="task-title" data-slot="title"></h3>
+                <div class="task-badges" aria-label="Task badges">
+                  <span class="badge" data-slot="priority" aria-label="Priority"></span>
+                  <span class="badge" data-slot="status" aria-label="Status"></span>
+                </div>
+              </div>
+
+              <p class="task-desc" data-slot="description"></p>
+
+              <div class="task-meta" aria-label="Task metadata">
+                <span class="chip" data-slot="due" aria-label="Due date"></span>
+                <span class="chip" data-slot="estimate" aria-label="Estimate"></span>
+                <span class="chip" data-slot="tracked" aria-label="Tracked"></span>
+              </div>
+
+              <div class="task-labels" data-slot="labels" role="list" aria-label="Labels"></div>
+            </div>
+
+            <div class="task-actions" aria-label="Task quick actions">
+              <button class="icon-btn" type="button" data-action="task:open" aria-label="Open task">
+                <span class="icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                    <path
+                      d="M6.1 3.6h6.8c.9 0 1.6.7 1.6 1.6v7.6c0 .9-.7 1.6-1.6 1.6H6.1c-.9 0-1.6-.7-1.6-1.6V5.2c0-.9.7-1.6 1.6-1.6Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      opacity=".95"
+                    />
+                    <path d="M7 8.2h5.9M7 11h4.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".95" />
+                  </svg>
+                </span>
+              </button>
+
+              <button class="icon-btn" type="button" data-action="task:more" aria-label="More actions">
+                <span class="icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                    <path
+                      d="M4.2 9a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 0 0-2.4 0Zm4.2 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 0 0-2.4 0Zm4.2 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 0 0-2.4 0Z"
+                      fill="currentColor"
+                      opacity=".9"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="task-card-bottom" aria-label="Task progress and effects">
+            <div class="task-progress" aria-hidden="true">
+              <div class="task-progress-bar" data-slot="progress"></div>
+            </div>
+            <div class="task-particles" aria-hidden="true"></div>
+          </div>
+        </article>
+      </template>
+
+      <template id="tpl-label-chip">
+        <span class="label-chip" role="listitem" data-label=""></span>
+      </template>
+
+      <template id="tpl-subtask-row">
+        <div class="subtask-row" role="listitem" data-subtask-id="">
+          <button class="subtask-toggle" type="button" data-action="subtask:toggle" aria-label="Toggle subtask"></button>
+          <input class="subtask-input" type="text" autocomplete="off" spellcheck="false" data-action="subtask:edit" aria-label="Subtask title" />
+          <button class="icon-btn" type="button" data-action="subtask:remove" aria-label="Remove subtask">
+            <span class="icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true">
+                <path d="M4.2 9h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </template>
+
+      <template id="tpl-kanban-column">
+        <section class="kanban-col" role="listitem" data-col="">
+          <header class="kanban-col-header">
+            <h2 class="kanban-col-title" data-slot="title"></h2>
+            <span class="pill" data-slot="count" aria-label="Card count"></span>
+          </header>
+          <div class="kanban-col-body" data-slot="body" role="list" aria-label="Column cards"></div>
+        </section>
+      </template>
+
+      <template id="tpl-command-item">
+        <div class="command-item" role="option" aria-selected="false" data-command-id="">
+          <div class="command-item-title" data-slot="title"></div>
+          <div class="command-item-sub" data-slot="subtitle"></div>
+          <div class="command-item-kbd" aria-hidden="true" data-slot="kbd"></div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Scripts (order matters; no circular dependencies) -->
+    <script defer src="motion.engine.js"></script>
+    <script defer src="storage.engine.js"></script>
+    <script defer src="task.engine.js"></script>
+    <script defer src="ui.engine.js"></script>
+    <script defer src="app.bootstrap.js"></script>
+  </body>
+</html>
