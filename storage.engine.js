@@ -152,6 +152,7 @@
     importChunkSize: 240,
     validationSampleLimit: 420,
     snapshotReasonAutosave: "autosave",
+    importMaxPayloadBytes: 25 * 1024 * 1024,
   });
 
   /* =========================
@@ -1433,19 +1434,24 @@
   /* =========================
      Export / Import (Safe JSON)
   ========================= */
+  const exportDataUnlocked = async ({ includeBackup = false, reason = "export" } = {}) => {
+    const payload = await createExportObject({ includeBackup: !!includeBackup });
+    const stamp = unixNow();
+    if (State.mode === "idb" && State.db) {
+      await idbMetaSet(State.db, META_KEYS.LAST_EXPORT_AT, stamp, { backup: false, reason }).catch(() => void 0);
+    } else {
+      State.mem.meta.set(META_KEYS.LAST_EXPORT_AT, mkMeta(META_KEYS.LAST_EXPORT_AT, stamp));
+    }
+    setHealth({ lastExportAt: stamp });
+    return payload;
+  };
+
   const exportData = async ({ includeBackup = false } = {}) => {
     await ensureReady();
 
     return withLock(async () => {
       try {
-        const payload = await createExportObject({ includeBackup: !!includeBackup });
-        if (State.mode === "idb" && State.db) {
-          await idbMetaSet(State.db, META_KEYS.LAST_EXPORT_AT, unixNow(), { backup: false, reason: "export" }).catch(() => void 0);
-        } else {
-          State.mem.meta.set(META_KEYS.LAST_EXPORT_AT, mkMeta(META_KEYS.LAST_EXPORT_AT, unixNow()));
-        }
-        setHealth({ lastExportAt: unixNow() });
-        return payload;
+        return await exportDataUnlocked({ includeBackup: !!includeBackup, reason: "export" });
       } catch (e) {
         const err = normalizeError(e);
         Emitter.emit("error", { op: "exportData", error: err });
@@ -1474,6 +1480,9 @@
   const parseImportPayload = (payload) => {
     if (!payload) return { ok: false, error: { name: "Error", message: "Empty payload" } };
     if (isStr(payload)) {
+      if (payload.length > DEFAULTS.importMaxPayloadBytes) {
+        return { ok: false, error: { name: "PayloadError", message: "Import payload exceeds safe size limit" } };
+      }
       try {
         const obj = JSON.parse(payload);
         return { ok: true, value: obj };
@@ -1538,7 +1547,7 @@
       // Snapshot before import (safety)
       if (snapshot) {
         try {
-          const current = await exportData({ includeBackup: false });
+          const current = await exportDataUnlocked({ includeBackup: false, reason: "export:pre-import" });
           if (State.mode === "idb" && State.db) {
             await idbBackupPut(State.db, BACKUP_KEYS.SNAPSHOT_PRE_IMPORT, current, { type: "snapshot", reason: "pre-import" });
           } else {
@@ -1734,7 +1743,7 @@
 
         // Snapshot before deletion (best-effort)
         try {
-          const current = await exportData({ includeBackup: false });
+          const current = await exportDataUnlocked({ includeBackup: false, reason: "export:pre-hard-reset" });
           if (State.db) await idbBackupPut(State.db, BACKUP_KEYS.SNAPSHOT_PRE_RESET, current, { type: "snapshot", reason: `pre-hard-reset:${reason}` });
         } catch {
           /* noop */
@@ -1804,7 +1813,7 @@
       try {
         // Snapshot pre-reset (best-effort)
         try {
-          const current = await exportData({ includeBackup: false });
+          const current = await exportDataUnlocked({ includeBackup: false, reason: "export:pre-soft-reset" });
           if (State.mode === "idb" && State.db) await idbBackupPut(State.db, BACKUP_KEYS.SNAPSHOT_PRE_RESET, current, { type: "snapshot", reason: `pre-soft-reset:${reason}` });
           else memPut(STORES.BACKUP, mkBackup(BACKUP_KEYS.SNAPSHOT_PRE_RESET, current, "snapshot", `pre-soft-reset:${reason}`));
         } catch {
