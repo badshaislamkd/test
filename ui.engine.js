@@ -1479,8 +1479,25 @@
       close.setAttribute("aria-label", "Dismiss notification");
       close.dataset.action = "toast:dismiss";
       close.dataset.toastId = id;
-      close.innerHTML =
-        '<span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" focusable="false" aria-hidden="true"><path d="M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>';
+
+      const closeIconWrap = document.createElement("span");
+      closeIconWrap.className = "icon";
+      closeIconWrap.setAttribute("aria-hidden", "true");
+      const closeSvgNS = "http://www.w3.org/2000/svg";
+      const closeSvg = document.createElementNS(closeSvgNS, "svg");
+      closeSvg.setAttribute("width", "18");
+      closeSvg.setAttribute("height", "18");
+      closeSvg.setAttribute("viewBox", "0 0 18 18");
+      closeSvg.setAttribute("focusable", "false");
+      closeSvg.setAttribute("aria-hidden", "true");
+      const closePath = document.createElementNS(closeSvgNS, "path");
+      closePath.setAttribute("d", "M4.2 4.2l9.6 9.6M13.8 4.2l-9.6 9.6");
+      closePath.setAttribute("stroke", "currentColor");
+      closePath.setAttribute("stroke-width", "1.6");
+      closePath.setAttribute("stroke-linecap", "round");
+      closeSvg.appendChild(closePath);
+      closeIconWrap.appendChild(closeSvg);
+      close.appendChild(closeIconWrap);
 
       header.appendChild(tt);
       header.appendChild(close);
